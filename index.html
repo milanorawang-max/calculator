@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Loan Calculator · Settlement & Discount</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #f6f8fc;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .calculator {
+            max-width: 580px;
+            width: 100%;
+            background: #ffffff;
+            border-radius: 2rem;
+            padding: 2.5rem 2.2rem 2.8rem;
+            box-shadow: 0 20px 50px rgba(0, 20, 40, 0.08);
+            transition: box-shadow 0.2s;
+        }
+        .header {
+            margin-bottom: 1.8rem;
+        }
+        .header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0b1a33;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .header h1 span {
+            background: #eef3fe;
+            color: #1a5cff;
+            font-size: 1rem;
+            font-weight: 600;
+            padding: 0.15rem 0.7rem;
+            border-radius: 40px;
+        }
+        .header p {
+            color: #5e6f8d;
+            font-size: 0.95rem;
+            margin-top: 0.3rem;
+        }
+        .formula-badge {
+            background: #f0f4fe;
+            border-radius: 12px;
+            padding: 0.7rem 1.2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            border: 1px solid #e2eaff;
+        }
+        .formula-badge code {
+            font-family: 'Inter', monospace;
+            font-weight: 500;
+            font-size: 0.85rem;
+            color: #1a5cff;
+            background: #ffffff;
+            padding: 0.2rem 0.7rem;
+            border-radius: 30px;
+            border: 1px solid #d3deff;
+        }
+        .formula-badge span {
+            color: #2a3f62;
+            font-size: 0.9rem;
+            font-weight: 450;
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .form-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            font-size: 0.9rem;
+            color: #1f2e4a;
+            margin-bottom: 0.4rem;
+        }
+        .form-group label .hint {
+            font-weight: 400;
+            font-size: 0.75rem;
+            color: #7a8aa8;
+        }
+        .input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .input-wrap .currency,
+        .input-wrap .percent,
+        .input-wrap .months {
+            position: absolute;
+            font-weight: 500;
+            color: #5e6f8d;
+            pointer-events: none;
+            font-size: 0.95rem;
+        }
+        .input-wrap .currency { left: 1rem; }
+        .input-wrap .percent { right: 1rem; }
+        .input-wrap .months { right: 1rem; }
+        .input-wrap input {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #0b1a33;
+            background: #f9faff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: 'Inter', sans-serif;
+            appearance: textfield;
+        }
+        .input-wrap input:focus {
+            outline: none;
+            border-color: #1a5cff;
+            box-shadow: 0 0 0 4px rgba(26, 92, 255, 0.10);
+            background: #ffffff;
+        }
+        .input-wrap input::placeholder { color: #b0bfd6; font-weight: 400; }
+        .input-wrap .with-currency { padding-left: 2.4rem; }
+        .input-wrap .with-percent { padding-right: 2.6rem; }
+        .input-wrap .with-months { padding-right: 2.6rem; }
+        .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .btn-calc {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #ffffff;
+            background: #1a5cff;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+            font-family: 'Inter', sans-serif;
+            box-shadow: 0 6px 16px rgba(26, 92, 255, 0.25);
+            margin-top: 0.25rem;
+        }
+        .btn-calc:hover {
+            background: #0f4ae0;
+            box-shadow: 0 8px 24px rgba(26, 92, 255, 0.32);
+        }
+        .btn-calc:active { transform: scale(0.98); }
+        .result-panel {
+            margin-top: 2rem;
+            border-radius: 18px;
+            background: #f9faff;
+            border: 1px solid #e8edf6;
+            padding: 1.6rem 1.8rem 1.8rem;
+            transition: opacity 0.3s, transform 0.3s;
+            opacity: 0;
+            transform: translateY(8px);
+            pointer-events: none;
+        }
+        .result-panel.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+        .result-main {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .result-main .label { font-size: 0.9rem; font-weight: 500; color: #5e6f8d; }
+        .result-main .total {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0b1a33;
+            letter-spacing: -0.02em;
+        }
+        .result-main .total .currency-sign { font-size: 1.5rem; font-weight: 600; color: #5e6f8d; }
+        .breakdown {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid #e8edf6;
+        }
+        .breakdown-item { text-align: center; }
+        .breakdown-item .b-label {
+            font-size: 0.7rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: #7a8aa8;
+        }
+        .breakdown-item .b-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0b1a33;
+            margin-top: 0.15rem;
+        }
+        .breakdown-item .b-value.interest { color: #d45b5b; }
+        .breakdown-item .b-value.principal { color: #1a5cff; }
+
+        /* ── New Discount Box ── */
+        .discount-box {
+            margin-top: 1.25rem;
+            padding: 1rem 1.2rem;
+            border-radius: 14px;
+            background: #e8f5ed;
+            border: 1px solid #b6daca;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .discount-box.negative {
+            background: #fde8e8;
+            border-color: #f5c2c2;
+        }
+        .discount-box .d-label {
+            font-weight: 500;
+            color: #1f4f3b;
+            font-size: 0.95rem;
+        }
+        .discount-box.negative .d-label { color: #8f2d2d; }
+        .discount-box .d-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .discount-box .d-value.positive { color: #0f6b3a; }
+        .discount-box .d-value.negative { color: #b33434; }
+
+        .formula-display {
+            margin-top: 1rem;
+            padding: 0.6rem 1rem;
+            background: #f0f4fe;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: #2a3f62;
+            text-align: center;
+            border: 1px solid #e2eaff;
+            font-weight: 450;
+        }
+        .formula-display strong { font-weight: 600; color: #0b1a33; }
+
+        @media (max-width: 480px) {
+            .calculator { padding: 1.8rem 1.2rem 2rem; }
+            .row-2 { grid-template-columns: 1fr; gap: 0; }
+            .breakdown { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+            .breakdown-item:last-child { grid-column: span 2; }
+            .result-main .total { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="header">
+            <h1>Loan Calculator <span>+ settlement</span></h1>
+            <p>Compare new payment against settlement to see your exact discount.</p>
+        </div>
+
+        <div class="formula-badge">
+            <code>discount = settlement − new total</code>
+            <span>· simple interest</span>
+        </div>
+
+        <form id="loanForm">
+            <!-- Settlement (new field) -->
+            <div class="form-group">
+                <label>
+                    Settlement without discount
+                    <span class="hint">baseline total</span>
+                </label>
+                <div class="input-wrap">
+                    <span class="currency">$</span>
+                    <input type="number" id="settlement" class="with-currency" placeholder="0.00" min="0" step="0.01" value="15000" required />
+                </div>
+            </div>
+
+            <!-- Principal -->
+            <div class="form-group">
+                <label>Loan amount (on hand) <span class="hint">principal</span></label>
+                <div class="input-wrap">
+                    <span class="currency">$</span>
+                    <input type="number" id="principal" class="with-currency" placeholder="0.00" min="0" step="0.01" value="10000" required />
+                </div>
+            </div>
+
+            <div class="row-2">
+                <div class="form-group">
+                    <label>Interest rate <span class="hint">per month</span></label>
+                    <div class="input-wrap">
+                        <input type="number" id="interest" class="with-percent" placeholder="0" min="0" step="0.01" value="2.5" required />
+                        <span class="percent">%</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Term <span class="hint">months</span></label>
+                    <div class="input-wrap">
+                        <input type="number" id="months" class="with-months" placeholder="0" min="1" step="1" value="12" required />
+                        <span class="months">mo</span>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-calc">Calculate discount & total</button>
+        </form>
+
+        <div class="result-panel" id="resultPanel">
+            <div class="result-main">
+                <span class="label">New total payment</span>
+                <span class="total"><span class="currency-sign">$</span><span id="totalAmount">0.00</span></span>
+            </div>
+
+            <div class="breakdown">
+                <div class="breakdown-item">
+                    <div class="b-label">Principal</div>
+                    <div class="b-value principal" id="principalDisplay">$0.00</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="b-label">Total interest</div>
+                    <div class="b-value interest" id="interestDisplay">$0.00</div>
+                </div>
+                <div class="breakdown-item">
+                    <div class="b-label">Monthly payment</div>
+                    <div class="b-value" id="monthlyDisplay">$0.00</div>
+                </div>
+            </div>
+
+            <!-- ⭐ Discount / Savings Box -->
+            <div class="discount-box" id="discountBox">
+                <span class="d-label">💰 Discount / Savings</span>
+                <span class="d-value" id="discountDisplay">$0.00</span>
+            </div>
+
+            <div class="formula-display" id="formulaSteps">
+                <strong>Calculation:</strong>
+                <span id="formulaText">Settlement $15,000 − New Total $13,000 = Savings $2,000</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const form = document.getElementById('loanForm');
+            const settlementInput = document.getElementById('settlement');
+            const principalInput = document.getElementById('principal');
+            const interestInput = document.getElementById('interest');
+            const monthsInput = document.getElementById('months');
+
+            const resultPanel = document.getElementById('resultPanel');
+            const totalAmount = document.getElementById('totalAmount');
+            const principalDisplay = document.getElementById('principalDisplay');
+            const interestDisplay = document.getElementById('interestDisplay');
+            const monthlyDisplay = document.getElementById('monthlyDisplay');
+            const discountDisplay = document.getElementById('discountDisplay');
+            const discountBox = document.getElementById('discountBox');
+            const formulaText = document.getElementById('formulaText');
+
+            function formatCurrency(value) {
+                return value.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+            function displayCurrency(value) { return '$' + formatCurrency(value); }
+
+            function calculate() {
+                const settlement = parseFloat(settlementInput.value) || 0;
+                const principal = parseFloat(principalInput.value) || 0;
+                const ratePercent = parseFloat(interestInput.value) || 0;
+                const months = parseInt(monthsInput.value, 10) || 0;
+
+                // Basic validation
+                if (principal <= 0 || ratePercent < 0 || months < 1) {
+                    resultPanel.classList.remove('visible');
+                    return;
+                }
+
+                // New payment formula: (principal × interest) × months + principal
+                const rateDecimal = ratePercent / 100;
+                const interestPerMonth = principal * rateDecimal;
+                const totalInterest = interestPerMonth * months;
+                const totalPayment = principal + totalInterest;
+                const monthlyPayment = months > 0 ? totalPayment / months : 0;
+
+                // Discount = Settlement - New Total
+                const discount = settlement - totalPayment;
+
+                // ── Update UI ──
+                totalAmount.textContent = formatCurrency(totalPayment);
+                principalDisplay.textContent = displayCurrency(principal);
+                interestDisplay.textContent = displayCurrency(totalInterest);
+                monthlyDisplay.textContent = displayCurrency(monthlyPayment);
+
+                // Discount display
+                discountDisplay.textContent = displayCurrency(discount);
+                if (discount >= 0) {
+                    discountBox.className = 'discount-box';
+                    discountDisplay.className = 'd-value positive';
+                } else {
+                    discountBox.className = 'discount-box negative';
+                    discountDisplay.className = 'd-value negative';
+                }
+
+                // Formula text
+                const settlementStr = '$' + formatCurrency(settlement);
+                const totalStr = '$' + formatCurrency(totalPayment);
+                const discountStr = '$' + formatCurrency(discount);
+                const label = discount >= 0 ? 'Savings' : 'Extra cost';
+                formulaText.textContent =
+                    `Settlement ${settlementStr} − New Total ${totalStr} = ${label} ${discountStr}`;
+
+                resultPanel.classList.add('visible');
+            }
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                calculate();
+            });
+
+            let debounceTimer;
+            function autoCalc() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => calculate(), 200);
+            }
+
+            [settlementInput, principalInput, interestInput, monthsInput].forEach(el => {
+                el.addEventListener('input', autoCalc);
+                el.addEventListener('blur', function() {
+                    if (this === monthsInput) {
+                        const val = parseInt(this.value, 10);
+                        if (!isNaN(val) && val < 1) this.value = 1;
+                    }
+                    calculate();
+                });
+            });
+
+            window.addEventListener('DOMContentLoaded', function() {
+                if (!settlementInput.value) settlementInput.value = '15000';
+                if (!principalInput.value) principalInput.value = '10000';
+                if (!interestInput.value) interestInput.value = '2.5';
+                if (!monthsInput.value) monthsInput.value = '12';
+                calculate();
+            });
+        })();
+    </script>
+</body>
+</html>
